@@ -1,0 +1,19 @@
+# Local builds and caches
+/.cache/
+/dist/
+*.exe
+*.test
+*.prof
+*.log
+*.tmp
+*.out
+# Local user state, including portable mode
+/config.json
+/state.json
+/settings.json
+**/runtime-data/
+# Editors
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,73 @@
+{
+  "graphics_style": 0,
+  "graphics_quality": 0,
+  "distance_view": 0,
+  "walk_view": 0,
+  "loop_scenes": false,
+  "snooze_choices": [
+    1,
+    3,
+    5,
+    10,
+    15,
+    30
+  ],
+  "weekday_mask": 31,
+  "from_minute": 540,
+  "to_minute": 1080,
+  "lunch_from": 780,
+  "lunch_to": 840,
+  "theme": 0,
+  "scale": 100,
+  "warning_seconds": 30,
+  "merge_seconds": 180,
+  "idle_minutes": 3,
+  "reset_after_minutes": 5,
+  "input_tolerance_seconds": 4,
+  "dim_percent": 58,
+  "position": 4,
+  "monitor": 0,
+  "x_percent": 50,
+  "y_percent": 50,
+  "opacity": 70,
+  "eye_mode": 0,
+  "auto_opacity": true,
+  "night_eyes": true,
+  "night_from": 1320,
+  "night_to": 420,
+  "speed": 100,
+  "full_screen": 1,
+  "presentation": 2,
+  "volume": 45,
+  "melody": 0,
+  "tone": 0,
+  "phrases": [
+    null,
+    null,
+    null
+  ],
+  "version": 2,
+  "style": "auto",
+  "timers": [
+    {
+      "level": 0,
+      "interval_seconds": 30,
+      "duration_seconds": 3
+    },
+    {
+      "level": 1,
+      "interval_minutes": 20,
+      "duration_seconds": 20
+    },
+    {
+      "level": 2,
+      "interval_minutes": 30,
+      "duration_seconds": 300
+    }
+  ],
+  "snooze_minutes": 5,
+  "blinks": 2,
+  "eye_width_px": 1440,
+  "eye_width_percent": 75,
+  "end_sound": true
+}
