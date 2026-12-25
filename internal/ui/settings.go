@@ -54,6 +54,35 @@ func (p Panel) Fields(s *core.Settings) []Field {
 		}
 		rows = append(rows, Field{Key: key, Title: title, Value: value, Num: n, Choices: choices})
 	}
+	displayChoice := func() {
+		count := p.MonitorCount
+		if len(p.Displays) > 0 {
+			count = len(p.Displays)
+		}
+		list := []string{fmt.Sprintf("%s (%d)", tr("Все экраны", "All displays"), count), tr("Активное окно", "Active window"), tr("Под курсором", "Under pointer")}
+		for i := 0; i < count; i++ {
+			name := fmt.Sprintf(tr("Экран %d", "Display %d"), i+1)
+			if i < len(p.Displays) {
+				sc := p.Displays[i]
+				name += fmt.Sprintf(" · %d×%d", sc.Bounds.Dx(), sc.Bounds.Dy())
+				if i == PrimaryIndex(p.Displays) {
+					name += " ★"
+				}
+			}
+			list = append(list, name)
+		}
+		index := s.Monitor
+		if index >= 3 && len(p.Displays) > 0 {
+			index = DisplayIndex(p.Displays, *s)
+			if index >= 0 {
+				index += 3
+			}
+		}
+		choose("monitor", fmt.Sprintf("%s · %d", tr("Экраны напоминаний", "Reminder displays"), count), &index, list...)
+		if index < 0 || index >= len(list) {
+			rows[len(rows)-1].Value = tr("Отключён → основной", "Offline → primary")
+		}
+	}
 	minutes := tr(" мин", " min")
 	sec := tr(" с", " s")
 	if p.Page == "timers" {
@@ -97,6 +126,8 @@ func (p Panel) Fields(s *core.Settings) []Field {
 	switch p.Section {
 	case 0:
 		action("lang", tr("Язык", "Language"), core.Languages[s.Language()])
+		displayChoice()
+		action("identify", tr("Определить экраны", "Identify displays"), tr("Показать номера", "Show numbers"))
 		choose("theme", tr("Тема", "Theme"), &s.Theme, tr("Системная", "System"), tr("Светлая", "Light"), tr("Тёмная", "Dark"), tr("Контрастная", "High contrast"))
 		num("scale", tr("Масштаб окна", "Window scale"), &s.Scale, 100, 200, "%")
 		num("dim", tr("Затемнение экрана", "Screen dimming"), &s.Dim, 0, 95, "%")
@@ -120,11 +151,7 @@ func (p Panel) Fields(s *core.Settings) []Field {
 		action("visibility", tr("Непрозрачность глаз", "Eye opacity"), EyeModes(*s)[s.EyeMode]+" · "+opacity+"  ›")
 		num("speed", tr("Скорость моргания", "Blink speed"), &s.Speed, 50, 200, "%")
 		choose("position", tr("Положение", "Position"), &s.Position, strings.Split(tr("Слева сверху|Сверху|Справа сверху|Слева|В центре|Справа|Слева снизу|Снизу|Справа снизу|У курсора|Случайно|Свои координаты", "Top left|Top|Top right|Left|Center|Right|Bottom left|Bottom|Bottom right|Near cursor|Random|Custom"), "|")...)
-		list := []string{tr("Все экраны", "All displays"), tr("Активное окно", "Active window"), tr("Под курсором", "Under pointer")}
-		for i := 0; i < p.MonitorCount; i++ {
-			list = append(list, fmt.Sprintf(tr("Экран %d", "Display %d"), i+1))
-		}
-		choose("monitor", tr("Где показывать глаза", "Eye displays"), &s.Monitor, list...)
+		displayChoice()
 		flag("follow", tr("Взгляд за курсором", "Track pointer"), &s.Follow)
 		flag("caption", tr("Подпись к глазам", "Blink caption"), &s.Caption)
 		name := tr("Выбрать…", "Browse…")
@@ -231,7 +258,7 @@ func (p Panel) Fields(s *core.Settings) []Field {
 func (v *panelView) fields(x, y, w float64, rows []Field) {
 	height := min(68., (v.h-y-98)/float64(len(rows)))
 	if v.Page == "settings" && v.Section == 8 {
-		height = min(height, 61)
+		height = min(height, 54)
 	}
 	v.Rect(x, y, w, height*float64(len(rows)), 17, v.Paper)
 	for i, f := range rows {
@@ -247,7 +274,7 @@ func (v *panelView) fields(x, y, w float64, rows []Field) {
 			v.numberRow(f, x, yy, w, height)
 			continue
 		}
-		v.text(f.Title, x+15, yy+height/2, 15, true, v.Ink, 0)
+		v.text(f.Title, x+15, yy+height/2, v.fitText(f.Title, 15, w*.52-14), true, v.Ink, 0)
 		val := f.Value
 		if f.Key == "wav" && val == "." {
 			val = v.Config.Tr("Выбрать…", "Browse…")
@@ -266,7 +293,8 @@ func (v *panelView) fields(x, y, w float64, rows []Field) {
 			if v.Section == 8 && i < 4 && v.Page == "settings" {
 				col = v.Muted
 			}
-			v.text(trim(val, 24), x+w-16, yy+height/2, 15, true, col, 2)
+			val = trim(val, 30)
+			v.text(val, x+w-16, yy+height/2, v.fitText(val, 15, w*.48-18), true, col, 2)
 		}
 		v.hit(x+4, yy+2, w-8, height-4, key)
 	}
@@ -275,7 +303,7 @@ func (v *panelView) settings() {
 	tr := v.Config.Tr
 	secs := Sections(v.Config)
 	v.heading(tr("Настройки", "Settings"), []string{
-		tr("Цветовая схема, размер окна и запуск при входе.", "Theme, size and startup preferences."),
+		tr("Тема, экраны для напоминаний, масштаб окна и запуск при входе.", "Theme, displays, size and startup preferences."),
 		tr("Положение и размер глаз рассчитываются для каждого экрана.", "Placement is calculated per monitor."),
 		tr("Режим чтения продолжает отсчёт без движения мыши.", "Reading mode counts time without keyboard or mouse input."),
 		v.scheduleHint(),
@@ -326,9 +354,21 @@ func (v *panelView) settings() {
 	v.fields(49+w, 188, v.w-81-w, v.Panel.Fields(&s))
 	if v.Section == 8 {
 		Logo(v.Local(v.w-83, 99, 1.2, 1))
-		v.text("© 2026 KovaLAB • Tech. All rights reserved.", 49+w, 681-15, 13, false, v.Muted, 0)
+		x, width := 49+w, v.w-81-w
+		v.Rect(x, 578, width, 65, 14, v.Soft)
+		v.Rect(x+13, 595, 60, 30, 9, v.Accent)
+		v.text("FREE", x+43, 610, 14, true, v.On, 1)
+		free := tr("Бесплатно для личного и рабочего использования", "Free for personal and business use")
+		note := tr("Без рекламы, регистрации и подписок", "No ads, accounts or subscriptions")
+		v.text(free, x+87, 598, v.fitText(free, 16, width-100), true, v.Ink, 0)
+		v.text(note, x+87, 622, v.fitText(note, 14, width-100), false, v.Muted, 0)
+		rights := "© 2026 KovaLAB • Tech. " + tr("Все права защищены.", "All rights reserved.")
+		v.text(rights, x, 666, v.fitText(rights, 13, width), false, v.Muted, 0)
 	}
 	if v.Section == 4 {
-		v.text(tr("«До выхода» задерживает показ. «Заморозить» ставит часы на паузу.", "Defer holds due prompts. Freeze stops the clocks."), 49+w, 628, 13, false, v.Muted, 0)
+		hint := tr("«До выхода» задерживает показ. «Заморозить» ставит часы на паузу.", "Defer holds due prompts. Freeze stops the clocks.")
+		for i, line := range wrap(v.t, hint, v.Scale, v.w-81-w, 13) {
+			v.text(line, 49+w, 628+float64(i*18), 13, false, v.Muted, 0)
+		}
 	}
 }

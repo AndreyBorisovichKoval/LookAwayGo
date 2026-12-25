@@ -36,6 +36,7 @@ func HitTest(hits []Hit, p image.Point) string {
 }
 
 type Panel struct {
+	Displays                                []Screen
 	WorkDay                                 int
 	Page                                    string
 	Section, Offset, Period, MonitorCount   int
@@ -60,6 +61,7 @@ type panelView struct {
 }
 
 func PanelImage(t *Type, p Panel, width, height int) (*image.RGBA, []Hit) {
+	t.japanese = p.Config.Locale == "ja"
 	w, h := Dimensions(p.Portrait)
 	c := paint.New(width, height, min(float64(width)/float64(w), float64(height)/float64(h)))
 	v := panelView{surface: surface{c, t}, Palette: Theme(p.Dark), Panel: p, w: float64(w), h: float64(h)}
@@ -124,7 +126,7 @@ func (v *panelView) button(x, y, w, h float64, label, key string, active bool) {
 	} else {
 		v.Rect(x, y, w, h, 11, bg)
 	}
-	v.text(label, x+w/2, y+h/2, 15, true, fg, 1)
+	v.text(label, x+w/2, y+h/2, v.fitText(label, 15, w-12), true, fg, 1)
 	v.hit(x, y, w, h, key)
 }
 func Logo(c paint.Canvas) {
@@ -155,7 +157,7 @@ func (v *panelView) header() {
 		} else if key == v.Hover {
 			col = v.Accent
 		}
-		v.text(names[i], x+w/2, 37, 15, true, col, 1)
+		v.text(names[i], x+w/2, 37, v.fitText(names[i], 15, w-8), true, col, 1)
 		v.hit(x, 19, w, 39, key)
 		x += w
 	}
@@ -226,7 +228,7 @@ func (v *panelView) gallery() {
 	if v.Editing {
 		subtitle = tr("Отметьте пары для «Авто». Оставьте хотя бы одну.", "Choose at least one pair for Auto mode.")
 	}
-	v.text(subtitle, 33, 156, 16, false, v.Muted, 0)
+	v.text(subtitle, 33, 156, v.fitText(subtitle, 16, v.w-66), false, v.Muted, 0)
 	v.button(v.w-261, 99, 111, 40, tr("Авто", "Auto"), "auto", v.Config.Style == eyes.Auto && v.Config.Animation == "")
 	label := tr("Состав", "Edit set")
 	if v.Editing {

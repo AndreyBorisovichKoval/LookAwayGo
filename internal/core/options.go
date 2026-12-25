@@ -10,8 +10,8 @@ import (
 	"unicode/utf8"
 )
 
-const Version = "0.1.8-alpha"
-const ReleaseDate = "24.12.2026"
+const Version = "1.0.0"
+const ReleaseDate = "25.12.2026"
 const MaxTimers = 15
 const (
 	Allow = iota
@@ -31,69 +31,80 @@ type Rule struct {
 }
 
 type Options struct {
-	Graphics   int   `json:"graphics_style"`
-	Quality    int   `json:"graphics_quality"`
-	Tajik      bool  `json:"tajik,omitempty"`
-	FarView    int   `json:"distance_view"`
-	WalkView   int   `json:"walk_view"`
-	LoopScenes bool  `json:"loop_scenes"`
-	Quick      []int `json:"snooze_choices"`
-	Hours      bool  `json:"hours_enabled,omitempty"`
-	Days       int   `json:"weekday_mask"`
+	Graphics   int    `json:"graphics_style"`
+	Quality    int    `json:"graphics_quality"`
+	Locale     string `json:"language,omitempty"`
+	Tajik      bool   `json:"tajik,omitempty"`
+	FarView    int    `json:"distance_view"`
+	WalkView   int    `json:"walk_view"`
+	LoopScenes bool   `json:"loop_scenes"`
+	Quick      []int  `json:"snooze_choices"`
+	Hours      bool   `json:"hours_enabled,omitempty"`
+	Days       int    `json:"weekday_mask"`
 	Shift
-	Week        map[int]Shift `json:"weekday_shifts,omitempty"`
-	Limit       int           `json:"daily_minutes,omitempty"`
-	ReadMode    bool          `json:"reading,omitempty"`
-	Quiet       bool          `json:"silent,omitempty"`
-	NoticeBlink int           `json:"blink_warning_seconds,omitempty"`
-	Off         bool          `json:"off,omitempty"`
-	OffUntil    string        `json:"off_until,omitempty"`
-	EN          bool          `json:"english,omitempty"`
-	Theme       int           `json:"theme"`
-	Scale       int           `json:"scale"`
-	Warning     int           `json:"warning_seconds"`
-	Merge       int           `json:"merge_seconds"`
-	Idle        int           `json:"idle_minutes"`
-	ResetIdle   int           `json:"reset_after_minutes"`
-	Watch       bool          `json:"watch_activity,omitempty"`
-	Grace       int           `json:"input_tolerance_seconds"`
-	Confirm     bool          `json:"confirm_walk,omitempty"`
-	Dim         int           `json:"dim_percent"`
-	Position    int           `json:"position"`
-	Monitor     int           `json:"monitor"`
-	X           int           `json:"x_percent"`
-	Y           int           `json:"y_percent"`
-	Alpha       int           `json:"opacity"`
-	EyeMode     int           `json:"eye_mode"`
-	AutoOpacity bool          `json:"auto_opacity"`
-	NightEyes   bool          `json:"night_eyes"`
-	NightFrom   int           `json:"night_from"`
-	NightTo     int           `json:"night_to"`
-	Speed       int           `json:"speed"`
-	Reduced     bool          `json:"reduced_motion,omitempty"`
-	Follow      bool          `json:"follow_cursor,omitempty"`
-	Caption     bool          `json:"caption,omitempty"`
-	Fullscreen  int           `json:"full_screen"`
-	Meeting     int           `json:"presentation"`
-	Rules       []Rule        `json:"rules,omitempty"`
-	Stats       bool          `json:"statistics,omitempty"`
-	Volume      int           `json:"volume"`
-	StartSound  bool          `json:"start_sound,omitempty"`
-	BlinkSound  bool          `json:"blink_sound,omitempty"`
-	Melody      int           `json:"melody"`
-	CustomSound string        `json:"custom_sound,omitempty"`
-	Animation   string        `json:"animation,omitempty"`
-	Name        string        `json:"display_name,omitempty"`
-	Tone        int           `json:"tone"`
-	Phrases     [3][]string   `json:"phrases"`
-	Extra       []Extra       `json:"additional,omitempty"`
+	Week          map[int]Shift `json:"weekday_shifts,omitempty"`
+	Limit         int           `json:"daily_minutes,omitempty"`
+	ReadMode      bool          `json:"reading,omitempty"`
+	Quiet         bool          `json:"silent,omitempty"`
+	NoticeBlink   int           `json:"blink_warning_seconds,omitempty"`
+	Off           bool          `json:"off,omitempty"`
+	OffUntil      string        `json:"off_until,omitempty"`
+	EN            bool          `json:"english,omitempty"`
+	Theme         int           `json:"theme"`
+	Scale         int           `json:"scale"`
+	Warning       int           `json:"warning_seconds"`
+	Merge         int           `json:"merge_seconds"`
+	Idle          int           `json:"idle_minutes"`
+	ResetIdle     int           `json:"reset_after_minutes"`
+	Watch         bool          `json:"watch_activity,omitempty"`
+	Grace         int           `json:"input_tolerance_seconds"`
+	Confirm       bool          `json:"confirm_walk,omitempty"`
+	Dim           int           `json:"dim_percent"`
+	Position      int           `json:"position"`
+	DisplayNumber int           `json:"display_number,omitempty"`
+	Monitor       int           `json:"monitor"`
+	X             int           `json:"x_percent"`
+	Y             int           `json:"y_percent"`
+	Alpha         int           `json:"opacity"`
+	EyeMode       int           `json:"eye_mode"`
+	SoftAuto      bool          `json:"soft_auto"`
+	AutoOpacity   bool          `json:"auto_opacity"`
+	NightEyes     bool          `json:"night_eyes"`
+	NightFrom     int           `json:"night_from"`
+	NightTo       int           `json:"night_to"`
+	Speed         int           `json:"speed"`
+	Reduced       bool          `json:"reduced_motion,omitempty"`
+	Follow        bool          `json:"follow_cursor,omitempty"`
+	Caption       bool          `json:"caption,omitempty"`
+	Fullscreen    int           `json:"full_screen"`
+	Meeting       int           `json:"presentation"`
+	Rules         []Rule        `json:"rules,omitempty"`
+	Stats         bool          `json:"statistics,omitempty"`
+	Volume        int           `json:"volume"`
+	StartSound    bool          `json:"start_sound,omitempty"`
+	BlinkSound    bool          `json:"blink_sound,omitempty"`
+	Melody        int           `json:"melody"`
+	CustomSound   string        `json:"custom_sound,omitempty"`
+	Animation     string        `json:"animation,omitempty"`
+	Name          string        `json:"display_name,omitempty"`
+	Tone          int           `json:"tone"`
+	Phrases       [3][]string   `json:"phrases"`
+	Extra         []Extra       `json:"additional,omitempty"`
 }
 
 func DefaultOptions() Options {
 	return Options{Quick: []int{1, 3, 5, 10, 15, 30}, Days: 31, Shift: Shift{From: 540, To: 1080, LunchFrom: 780, LunchTo: 840}, Scale: 100, Warning: 30, Merge: 180, Idle: 3, ResetIdle: 5, Grace: 4, Dim: 58,
-		Position: 4, X: 50, Y: 50, Alpha: 70, AutoOpacity: true, NightEyes: true, NightFrom: 1320, NightTo: 420, Speed: 100, Fullscreen: Gentle, Meeting: Hold, Volume: 45}
+		Position: 4, X: 50, Y: 50, Alpha: 32, SoftAuto: true, AutoOpacity: true, NightEyes: true, NightFrom: 1320, NightTo: 420, Speed: 100, Fullscreen: Gentle, Meeting: Hold, Volume: 45}
 }
 func (s Options) Tr(ru, en string) string {
+	if s.Locale != "" {
+		if i := localeIndex(s.Locale); i >= 0 {
+			if translation := dictionaries[i]()[en]; translation != "" {
+				return translation
+			}
+		}
+		return en
+	}
 	if s.Tajik {
 		if v, ok := tajik[en]; ok {
 			return v
@@ -163,7 +174,7 @@ func (o Options) validate() error {
 	if invalidShift {
 		return errors.New(o.Tr("Проверьте время смены и обеда", "Check shift and lunch times"))
 	}
-	if o.EN && o.Tajik {
+	if o.EN && o.Tajik || o.Locale != "" && (o.EN || o.Tajik || localeIndex(o.Locale) < 0) {
 		return errors.New(o.Tr("выберите один язык", "Choose one language"))
 	}
 	if len(o.Quick) < 1 || len(o.Quick) > 10 {
@@ -176,7 +187,7 @@ func (o Options) validate() error {
 	}
 	for _, v := range [][3]int{
 		{o.Graphics, 0, 2}, {o.Quality, 0, 3}, {o.FarView, 0, TextOnly}, {o.WalkView, 0, TextOnly}, {o.Days, 1, 127}, {o.Limit, 0, 1440}, {o.NoticeBlink, 0, 60}, {o.Theme, 0, 3}, {o.Scale, 100, 200}, {o.Warning, 0, 600}, {o.Merge, 0, 600}, {o.Idle, 1, 120}, {o.ResetIdle, 1, 240},
-		{o.Grace, 1, 120}, {o.Dim, 0, 95}, {o.Position, 0, 11}, {o.Monitor, 0, 100}, {o.X, 0, 100}, {o.Y, 0, 100}, {o.Alpha, 25, 100}, {o.EyeMode, Delicate, Prominent}, {o.NightFrom, 0, 1439}, {o.NightTo, 0, 1439},
+		{o.Grace, 1, 120}, {o.Dim, 0, 95}, {o.Position, 0, 11}, {o.Monitor, 0, 100}, {o.DisplayNumber, 0, 65535}, {o.X, 0, 100}, {o.Y, 0, 100}, {o.Alpha, 25, 100}, {o.EyeMode, Delicate, Prominent}, {o.NightFrom, 0, 1439}, {o.NightTo, 0, 1439},
 		{o.Speed, 50, 200}, {o.Fullscreen, 0, 4}, {o.Meeting, 0, 4}, {o.Volume, 0, 100}, {o.Melody, 0, 4}, {o.Tone, 0, 5},
 	} {
 		if v[0] < v[1] || v[0] > v[2] {

@@ -92,6 +92,7 @@ type CardRenderer struct {
 }
 
 func (r *CardRenderer) Frame(t *Type, n Notice, s core.Settings, width int) (*image.RGBA, []Hit) {
+	t.japanese = s.Locale == "ja"
 	key := n
 	key.Motion = 0
 	scale := float64(width) / 500
@@ -139,7 +140,7 @@ func (r *CardRenderer) Frame(t *Type, n Notice, s core.Settings, width int) (*im
 		barY = n.scene(c, p, s, label, clock)
 	} else {
 		c.text(label, 250, 27, 13, true, p.Accent, 1)
-		c.text(trim(n.Title, 27), 250, 59, 27, true, p.Ink, 1)
+		c.text(n.Title, 250, 59, c.fitText(n.Title, 27, 462), true, p.Ink, 1)
 		lines := wrap(c.t, n.Text, c.Scale, 450, 16)
 		for i, line := range lines {
 			c.text(line, 250, 100+float64(i)*20-float64(len(lines)-1)*10, 16, false, p.Muted, 1)
@@ -163,7 +164,7 @@ func (r *CardRenderer) Frame(t *Type, n Notice, s core.Settings, width int) (*im
 		}
 		y := height - 78
 		c.Rect(x, y, w, 52, 13, bg)
-		c.text(title, x+w/2, y+25, 15, true, fg, 1)
+		c.text(title, x+w/2, y+25, c.fitText(title, 15, w-10), true, fg, 1)
 		hits = append(hits, Hit{image.Rect(c.X(x), c.Y(y), c.X(x+w), c.Y(y+52)), action})
 	}
 	later := fmt.Sprintf(tr("Отложить • %d мин", "Snooze • %d min"), s.Snooze)
@@ -202,9 +203,21 @@ func wrap(t *Type, str string, scale, limit, size float64) []string {
 	lines := []string{""}
 	for _, word := range strings.Fields(str) {
 		i := len(lines) - 1
-		for len(word) > 0 && float64(d.MeasureString(word).Round()) > limit*scale {
-			r := []rune(word)
-			word = string(r[:len(r)-1])
+		// A Chinese or Japanese sentence may have no spaces. Preserve its
+		// remaining runes on the second line instead of dropping the tail.
+		if float64(d.MeasureString(word).Round()) > limit*scale {
+			for _, ch := range word {
+				if float64(d.MeasureString(lines[i]+string(ch)).Round()) > limit*scale {
+					if i == 1 {
+						lines[1] = trim(lines[1]+"…", len([]rune(lines[1])))
+						return lines
+					}
+					lines = append(lines, "")
+					i++
+				}
+				lines[i] += string(ch)
+			}
+			continue
 		}
 		s := strings.TrimSpace(lines[i] + " " + word)
 		if float64(d.MeasureString(s).Round()) > limit*scale {
@@ -220,6 +233,7 @@ func wrap(t *Type, str string, scale, limit, size float64) []string {
 	return lines
 }
 func Badge(t *Type, s core.Settings, text string, w, h int, dark, demo bool) (*image.RGBA, []Hit) {
+	t.japanese = s.Locale == "ja"
 	c := surface{paint.New(w, h, float64(w)/290), t}
 	p := Theme(dark)
 	if !dark {
@@ -229,7 +243,7 @@ func Badge(t *Type, s core.Settings, text string, w, h int, dark, demo bool) (*i
 	c.Rect(0, 0, 290, height, 14, p.Border)
 	c.Rect(1, 1, 288, height-2, 13, p.Paper)
 	if s.Caption {
-		c.text(trim(text, 28), 145, 19, 14, true, p.Ink, 1)
+		c.text(trim(text, 28), 145, 19, c.fitText(trim(text, 28), 14, 275), true, p.Ink, 1)
 	}
 	y := height - 22
 	if demo {

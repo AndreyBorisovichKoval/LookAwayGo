@@ -23,6 +23,7 @@ const (
 )
 
 type app struct {
+	displayLabels         []uintptr
 	picker                *pickerWindow
 	pickLoop              func(*pickerWindow)
 	drag                  *sliderDrag
@@ -35,17 +36,17 @@ type app struct {
 	overlayPressed        string
 
 	ui.Panel
-	h                            uintptr
-	fonts                        *ui.Type
-	hits                         []ui.Hit
-	surface                      *dib
-	plan                         core.Schedule
-	bag                          core.Bag
-	configPath, statePath        string
-	running                      *reminder
-	nextTip                      time.Time
-	pressed                      string
-	sleeping, arranging, pending bool
+	h                                    uintptr
+	fonts                                *ui.Type
+	hits                                 []ui.Hit
+	surface                              *dib
+	plan                                 core.Schedule
+	bag                                  core.Bag
+	configPath, statePath                string
+	running                              *reminder
+	nextTip                              time.Time
+	pressed                              string
+	locked, sleeping, arranging, pending bool
 }
 
 var host *app
@@ -89,6 +90,7 @@ func run() error {
 	}
 	a := &app{configPath: filepath.Join(dir, "config.json"), statePath: filepath.Join(dir, "state.json"), fonts: ui.NewType()}
 	a.Config = core.Defaults()
+	a.Config.SetLanguage(core.LocaleForWindows(windowsLanguage()))
 	if err := core.Read(a.configPath, &a.Config); err != nil {
 		return err
 	}
@@ -150,6 +152,7 @@ func run() error {
 	if a.running != nil {
 		a.running.close()
 	}
+	a.hideDisplayLabels()
 	a.surface.close()
 	return nil
 }
@@ -195,7 +198,8 @@ func (a *app) arrange(center bool) {
 	defer func() { a.arranging = false }()
 	mon := user("MonitorFromWindow", a.h, 2)
 	s := monitor(mon)
-	a.MonitorCount = len(screens())
+	a.Displays = screens()
+	a.MonitorCount = len(a.Displays)
 	client, portrait := s.Panel(a.Config.Scale)
 	a.Portrait = portrait
 	r := rect{Right: int32(client.Dx()), Bottom: int32(client.Dy())}
@@ -280,6 +284,24 @@ func (a *app) key(key uintptr) {
 	}
 }
 
+// Lock and suspend notifications can overlap. Wait for both conditions
+// to clear before restarting ordinary timers and refreshing the tray.
+func (a *app) sessionChanged(locked, sleeping bool) {
+	wasAway := a.locked || a.sleeping
+	a.locked, a.sleeping = locked, sleeping
+	if wasAway == (locked || sleeping) {
+		return
+	}
+	if locked || sleeping {
+		a.cancel()
+		return
+	}
+	a.plan.Return(time.Now(), a.Config)
+	a.Paused = a.plan.Paused()
+	a.tray(1)
+	a.reflow()
+}
+
 func windowProc(h, msg, w, l uintptr) uintptr {
 	a := host
 	if a == nil || a.h == 0 {
@@ -362,6 +384,10 @@ func windowProc(h, msg, w, l uintptr) uintptr {
 			a.action("later")
 		}
 	case 0x113:
+		if w == 3 {
+			a.hideDisplayLabels()
+			return 0
+		}
 		a.tick(time.Now())
 	case 0x1a, 0x31a:
 		a.refreshStyle()
@@ -369,6 +395,9 @@ func windowProc(h, msg, w, l uintptr) uintptr {
 			a.reflow()
 		}
 	case 0x7e, 0x2e0, 0x232:
+		if msg == 0x7e {
+			a.hideDisplayLabels()
+		}
 		a.reflow()
 	case rearrange:
 		a.pending = false
@@ -381,24 +410,15 @@ func windowProc(h, msg, w, l uintptr) uintptr {
 		}
 
 	case 0x2b1: // WM_WTSSESSION_CHANGE
-		if w == 7 {
-			a.sleeping = true
-			a.cancel()
+		if w == 7 || w == 8 {
+			a.sessionChanged(w == 7, a.sleeping)
 		}
-		if w == 8 {
-			a.sleeping = false
-			a.plan.Reset(time.Now(), a.Config)
-			a.reflow()
-		}
-	case 0x218:
+	case 0x218: // WM_POWERBROADCAST
 		switch w {
 		case 4:
-			a.sleeping = true
-			a.cancel()
+			a.sessionChanged(a.locked, true)
 		case 7, 18:
-			a.sleeping = false
-			a.plan.Reset(time.Now(), a.Config)
-			a.reflow()
+			a.sessionChanged(a.locked, false)
 		}
 		return 1
 	case 0x8003:

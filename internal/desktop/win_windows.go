@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"image"
 	"runtime"
+	"strconv"
+	"strings"
 	"sync"
 	"unsafe"
 
@@ -13,6 +15,21 @@ import (
 	"golang.org/x/sys/windows/registry"
 	"lookawaygo/internal/ui"
 )
+
+// Use the Windows UI language, independent of the regional date format.
+func windowsLanguage() string {
+	dll := windows.NewLazySystemDLL("kernel32.dll")
+	lang, _, _ := dll.NewProc("GetUserDefaultUILanguage").Call()
+	if lang == 0 {
+		return ""
+	}
+	var name [85]uint16
+	n, _, _ := dll.NewProc("LCIDToLocaleName").Call(lang, uintptr(unsafe.Pointer(&name[0])), uintptr(len(name)), 0)
+	if n == 0 {
+		return ""
+	}
+	return windows.UTF16ToString(name[:])
+}
 
 type point struct{ X, Y int32 }
 type rect struct{ Left, Top, Right, Bottom int32 }
@@ -153,6 +170,7 @@ func monitor(h uintptr) ui.Screen {
 		Size       uint32
 		Area, Work rect
 		Flags      uint32
+		Device     [32]uint16
 	}
 	info.Size = uint32(unsafe.Sizeof(info))
 	if user("GetMonitorInfoW", h, uintptr(unsafe.Pointer(&info))) == 0 {
@@ -163,7 +181,9 @@ func monitor(h uintptr) ui.Screen {
 	if dpiProc.Find() == nil {
 		dpiProc.Call(h, 0, uintptr(unsafe.Pointer(&x)), uintptr(unsafe.Pointer(&y)))
 	}
-	return ui.Screen{Bounds: info.Area.image(), Work: info.Work.image(), DPI: max(96, int(x))}
+	name := windows.UTF16ToString(info.Device[:])
+	number, _ := strconv.Atoi(strings.TrimPrefix(strings.ToUpper(name), `\\.\DISPLAY`))
+	return ui.Screen{Number: number, Bounds: info.Area.image(), Work: info.Work.image(), DPI: max(96, int(x))}
 }
 
 // EnumDisplayMonitors runs synchronously on the window thread.
@@ -181,6 +201,24 @@ func screens() []ui.Screen {
 	user("EnumDisplayMonitors", 0, 0, monitorCallback, 0)
 	if len(enumerated) == 0 {
 		return []ui.Screen{monitor(0)}
+	}
+	for i := range enumerated {
+		if enumerated[i].Number != 0 {
+			continue
+		}
+		for candidate := 1; ; candidate++ {
+			used := false
+			for _, other := range enumerated {
+				if other.Number == candidate {
+					used = true
+					break
+				}
+			}
+			if !used {
+				enumerated[i].Number = candidate
+				break
+			}
+		}
 	}
 	return enumerated
 }

@@ -19,8 +19,9 @@ try {
     go build -trimpath -ldflags '-s -w -H=windowsgui' -o $target ./cmd/lookawaygo
     if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
     if ((Get-Item -LiteralPath $target).VersionInfo.ProductVersion -ne $version) { throw 'EXE version mismatch' }
+    if ((Get-Item -LiteralPath $target).VersionInfo.IsPreRelease) { throw 'Stable release marked as prerelease' }
     $package = "dist/LookAwayGo-$version-win-x64.zip"
-    $files = @($target,'docs/QUICKSTART.txt','THIRD_PARTY_NOTICES.txt')
+    $files = @($target,'docs/QUICKSTART.txt','LICENSE.txt','THIRD_PARTY_NOTICES.txt')
     Compress-Archive -LiteralPath $files -DestinationPath $package -Force
     Get-Item -LiteralPath $target,$package | Select-Object FullName,Length
 } finally {

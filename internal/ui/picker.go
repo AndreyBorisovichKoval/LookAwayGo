@@ -121,6 +121,7 @@ func (p *Picker) Select(key string) {
 func PickerImage(t *Type, cfg core.Settings, dark, contrast bool, p Picker, width, height int) (*image.RGBA, []Hit) {
 	scale := min(float64(width)/PickerWidth, float64(height)/PickerHeight)
 	c := paint.New(width, height, scale)
+	t.japanese = cfg.Locale == "ja"
 	v := panelView{surface: surface{c, t}, Palette: Theme(dark), Panel: Panel{Config: cfg, Dark: dark, Hover: p.Hover, Focus: p.Focus}, w: PickerWidth, h: PickerHeight}
 	if contrast || cfg.Theme == 3 {
 		v.Palette = Palette{0, 0x101010, 0xffffff, 0xf0f0f0, 0x999999, 0xffe733, 0x273343, 0}

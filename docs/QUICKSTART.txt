@@ -1,7 +1,15 @@
-LookAwayGo 0.1.8-alpha   •   24.12.2026   •   KovaLAB • Tech
+LookAwayGo 1.0.0   •   25.12.2026   •   KovaLAB • Tech
 Отвернись от экрана и иди
 
-Распакуйте ZIP в отдельную папку. Запустите LookAwayGo.exe в Windows 10/11 x64. Альфа-версия не подписана. Интернет и учётная запись сервиса не требуются.
+Распакуйте ZIP в отдельную папку. Запустите LookAwayGo.exe в Windows 10/11 x64. EXE без цифровой подписи. Интернет и учётная запись сервиса не требуются.
+
+Бесплатно для личного и корпоративного использования. Без рекламы, регистрации и подписок. Условия в LICENSE.txt.
+
+Экраны напоминаний
+
+Откройте «Настройки → Оформление». Нажмите «Показать номера». На три секунды каждый дисплей покажет свой номер в LookAwayGo. Он может отличаться от номера в самой Windows. В строке «Экраны напоминаний» выберите все экраны или один по номеру и разрешению. Звёздочкой отмечен основной. Можно также выбрать экран активного окна или экран под курсором.
+
+Выбор действует на все напоминания, кнопки отсрочки и затемнение. При отключении выбранного монитора показ временно переходит на основной. После изменения конфигурации дисплеев можно повторно проверить номера.
 
 Быстрая проверка
 
@@ -14,15 +22,21 @@ LookAwayGo 0.1.8-alpha   •   24.12.2026   •   KovaLAB • Tech
 
 На вкладке «Таймеры» откройте «Моргание → Изменить → Интенсивность». Доступны четыре готовых варианта и свой режим. В «Настройки → Анимация» меняются размер и скорость. Строка «Непрозрачность глаз» открывает раздел «Видимость». Авто использует 75% ширины рабочей области каждого монитора. Кнопка «Показать» демонстрирует реальный размер. Дата выпуска и версия доступны в «Настройки → О программе».
 
+Паузы и статистика
+
+Режим «Занят» сохраняется при блокировке компьютера и выходе из сна. Если выбранное время уже прошло, обычные таймеры начинают новый отсчёт. Повторная отсрочка доступна во всех режимах. Завершение другого перерыва сохраняет действующую отсрочку.
+
+При включённой статистике показ глаз учитывается отдельно от времени отдыха. Во время показа продолжают действовать обычные правила учёта рабочего времени. Прежние записи сохраняются.
+
 Видимость глаз
 
 Откройте «Настройки → Видимость». Для первого знакомства нажмите «Показать глаза». Эта проба сохраняет очередь. Параметры видимости действуют только на напоминания о моргании.
 
 • «Деликатный» выбран по умолчанию. Глаза плавно появляются за 400 мс и исчезают за 500 мс. Белки и блики приглушены. Если нужно более яркое напоминание, выберите «Стандартный» или «Заметный».
-• «Авто по фону» подбирает непрозрачность отдельно для каждого дисплея. В деликатном режиме на тёмном фоне она составляет 62%, на светлом 70%, на пёстром 80%.
+• «Авто по фону» подбирает непрозрачность отдельно для каждого дисплея. В деликатном режиме для нового пользователя на тёмном фоне она составляет 30%, на светлом 32%, на пёстром 40%.
 • Чтобы задать одинаковое значение на всех экранах, передвиньте ползунок «Вручную» или нажмите на число. Доступны значения от 25 до 100%. Чем меньше число, тем сильнее просвечивает фон. Для возврата к автоматике включите «Авто по фону».
 • «Мягче ночью» дополнительно приглушает светлые участки с 22:00 до 07:00 по местным часам. Время можно изменить, нажав на диапазон, или отключить режим переключателем. Одинаковое время начала и окончания включает эффект на весь день.
-• При обновлении старое значение 100% заменяется деликатным автоматическим режимом. Ранее выбранные значения ниже 100% сохраняются в ручном режиме. При необходимости можно снова задать 100%.
+• При обновлении с 0.1.9 сохраняются ручные настройки и прежний автоматический подбор 62/70/80%.
 
 Расписание
 
@@ -40,10 +54,10 @@ LookAwayGo 0.1.8-alpha   •   24.12.2026   •   KovaLAB • Tech
 
 В «Настройки → Сцены» выберите отдельно для взгляда вдаль и ходьбы «Анимация + текст», «Только анимация» или «Только текст». Кнопка «Проверить» покажет результат. Таймер и отсрочка доступны всегда. Изначально видны сцена и подсказка. Через 8 секунд картинка замирает, отсчёт продолжается. Для повтора включите «Анимация весь перерыв». Для неподвижных иллюстраций включите «Настройки → Оформление → Меньше движения».
 
-Язык интерфейса выбирается в «Настройки → Оформление → Язык». Доступны Русский, English и Тоҷикӣ. Пользовательские фразы и названия таймеров сохраняются как введены.
+Язык интерфейса выбирается в «Настройки → Оформление → Язык». При первом запуске без сохранённых настроек используется язык интерфейса Windows или английский, если перевода нет. Язык меняется без перезапуска. Доступны Русский, English, Тоҷикӣ, Español, Português (Brasil), Français, Italiano, Deutsch, Polski, Türkçe, O‘zbekcha, Қазақша, Українська, Беларуская, 简体中文 и 日本語. Пользовательские фразы и названия таймеров сохраняются как введены.
 
 English
-Select Настройки → Оформление → Язык → English. In Settings → Visibility, try Delicate, Standard or Prominent. Move the slider to set a fixed opacity or turn on Match background. Softer at night starts at 22:00 and ends at 07:00 by default. In Settings → Schedule, turn on Only in work hours, choose workdays and select a shift. Click Start or End to adjust the hours and minutes with the mouse wheel. Select a weekday to change just that day. Select a style in Settings → Graphics. Go to Settings → Scenes and select a style for each break. Click Test to preview it. You can always click Snooze to take the break later.
+Free for personal and business use. The first launch uses the Windows display language or English. Select Settings → Appearance → Language to change it. Use Show numbers to identify monitors and Reminder displays to choose one or all. In Settings → Visibility, try Delicate, Standard or Prominent. Move the slider to set a fixed opacity or turn on Match background. Softer at night starts at 22:00 and ends at 07:00 by default. In Settings → Schedule, turn on Only in work hours, choose workdays and select a shift. Click Start or End to adjust the hours and minutes with the mouse wheel. Select a weekday to change just that day. Select a style in Settings → Graphics. Go to Settings → Scenes and select a style for each break. Click Test to preview it. You can always click Snooze to take the break later.
 
 Тоҷикӣ
 Барои интихоби забони тоҷикӣ «Настройки → Оформление → Язык → Тоҷикӣ»-ро интихоб кунед. Дар бахши «Танзимот → Намоёнӣ» яке аз се тарзи намоиши чашмҳоро интихоб кунед. Барои танзими дастӣ лағжандаро ҳаракат диҳед. Дар бахши «Танзимот → Ҷадвал» имкони «Танҳо вақти кор»-ро фаъол кунед ва рӯзҳои корӣ ва бастро интихоб кунед. Барои тағйири соату дақиқа «Оғоз» ё «Анҷом»-ро пахш кунед ва чархаки мушро гардонед. Дар бахши «Танзимот → Графика» услуб ва сифатро интихоб кунед. Дар бахши «Танзимот → Манзараҳо» барои ҳар танаффус намуди ёдрасиро интихоб кунед. Барои дидани он «Санҷиш»-ро пахш кунед. Бо тугмаи «Таъхир» метавонед танаффусро ба вақти дигар гузаронед.
@@ -65,5 +79,71 @@ F1 открывает справку. F6 вызывает системное м�
 Удаление
 
 Выключите запуск с Windows в «Настройки → Оформление», завершите приложение через меню трея и удалите свою копию программы. При желании отдельно удалите свои данные из указанной выше папки.
+
+Language & displays   /   Язык и экраны
+
+Русский   ·   Бесплатно для личного и корпоративного использования
+Настройки → Оформление → Язык
+Настройки → Оформление → Экраны напоминаний   /   Показать номера
+
+English   ·   Free for personal and business use
+Settings → Appearance → Language
+Settings → Appearance → Reminder displays   /   Show numbers
+
+Тоҷикӣ   ·   Барои истифодаи шахсӣ ва корӣ ройгон
+Танзимот → Намуди зоҳирӣ → Забон
+Танзимот → Намуди зоҳирӣ → Экранҳои ёдрас   /   Нишон додани рақамҳо
+
+Español   ·   Gratis para uso personal y profesional
+Ajustes → Apariencia → Idioma
+Ajustes → Apariencia → Pantallas de avisos   /   Mostrar números
+
+Português (Brasil)   ·   Grátis para uso pessoal e empresarial
+Configurações → Aparência → Idioma
+Configurações → Aparência → Telas de avisos   /   Mostrar números
+
+Français   ·   Gratuit pour les particuliers et les entreprises
+Réglages → Apparence → Langue
+Réglages → Apparence → Écrans des rappels   /   Voir les numéros
+
+Italiano   ·   Gratis per uso personale e aziendale
+Impostazioni → Aspetto → Lingua
+Impostazioni → Aspetto → Schermi avvisi   /   Mostra numeri
+
+Deutsch   ·   Kostenlos für Privatpersonen und Unternehmen
+Einstellungen → Darstellung → Sprache
+Einstellungen → Darstellung → Hinweisbildschirme   /   Nummern anzeigen
+
+Polski   ·   Bezpłatnie do użytku prywatnego i w firmie
+Ustawienia → Wygląd → Język
+Ustawienia → Wygląd → Ekrany powiadomień   /   Pokaż numery
+
+Türkçe   ·   Kişisel ve kurumsal kullanım ücretsizdir
+Ayarlar → Görünüm → Dil
+Ayarlar → Görünüm → Hatırlatma ekranları   /   Numaraları göster
+
+O‘zbekcha   ·   Shaxsiy va korporativ foydalanish bepul
+Sozlamalar → Tashqi ko‘rinish → Til
+Sozlamalar → Tashqi ko‘rinish → Eslatma ekranlari   /   Raqamlarni ko‘rsatish
+
+Қазақша   ·   Жеке және ұйымдық қолданысқа тегін
+Баптаулар → Безендіру → Тіл
+Баптаулар → Безендіру → Ескерту экрандары   /   Нөмірлерді көрсету
+
+Українська   ·   Безкоштовно для особистого й робочого використання
+Налаштування → Оформлення → Мова
+Налаштування → Оформлення → Екрани нагадувань   /   Показати номери
+
+Беларуская   ·   Бясплатна для асабістага і працоўнага выкарыстання
+Налады → Афармленне → Мова
+Налады → Афармленне → Экраны напамінаў   /   Паказаць нумары
+
+简体中文   ·   个人和企业均可免费使用
+设置 → 外观 → 语言
+设置 → 外观 → 提醒屏幕   /   显示编号
+
+日本語   ·   個人・法人ともに無料で利用できます
+設定 → 外観 → 言語
+設定 → 外観 → 通知先の画面   /   番号を表示
 
 Copyright © 2026 KovaLAB • Tech. Developed by Koval Andrey Borisovich. All rights reserved.

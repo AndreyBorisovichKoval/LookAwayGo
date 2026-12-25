@@ -37,7 +37,10 @@ func (h Stats) Record(now time.Time, k Kind, action string, seconds, streak int)
 		d.Longest = max(d.Longest, streak)
 	case "done":
 		d.Completed[min(k, 3)]++
-		d.Rest += seconds
+		// A click-through cue can finish while the user keeps typing.
+		if k != Blink {
+			d.Rest += seconds
+		}
 	case "skip":
 		d.Skipped++
 	case "later":

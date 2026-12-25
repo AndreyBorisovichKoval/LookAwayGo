@@ -29,6 +29,22 @@ func main() {
 		panic(err)
 	}
 	t := ui.NewType()
+	if len(os.Args) > 1 && os.Args[1] == "languages" {
+		if err := os.MkdirAll(".cache", 0755); err != nil {
+			panic(err)
+		}
+		for i := range core.Languages {
+			p := ui.Panel{Page: "settings", Config: core.Defaults(), Portrait: true, Dark: i%2 == 0, MonitorCount: 2}
+			p.Config.SetLanguage(i)
+			for _, section := range []int{0, 8, ui.VisibilitySection} {
+				p.Section = section
+				im, _ := ui.PanelImage(t, p, ui.Narrow, 914)
+				write(fmt.Sprintf(".cache/language-%d-%d.png", i, section), im)
+			}
+		}
+		write(".cache/display-id.png", ui.DisplayID(t, 2, 180))
+		return
+	}
 	if len(os.Args) == 1 || os.Args[1] == "visibility" {
 		visibilityPreviews(t)
 		if len(os.Args) > 1 {
@@ -49,8 +65,9 @@ func main() {
 	}
 	graphics(t, false)
 	breakPreviews(t, false)
+	displays := []ui.Screen{{Number: 1, Bounds: image.Rect(0, 0, 2560, 1440)}, {Number: 2, Bounds: image.Rect(2560, 0, 5120, 1440)}}
 	for _, page := range []string{"home", "timers", "settings", "stats"} {
-		p := ui.Panel{Config: core.Defaults(), Page: page, Dark: page == "settings", Section: 0, MonitorCount: 2}
+		p := ui.Panel{Config: core.Defaults(), Page: page, Dark: page == "settings", Section: 0, MonitorCount: 2, Displays: displays}
 		im, _ := ui.PanelImage(t, p, ui.Wide, 768)
 		write("docs/preview/"+page+".png", im)
 	}
@@ -62,6 +79,11 @@ func main() {
 		"about": {Page: "settings", Section: 8},
 	} {
 		p.Config = core.Defaults()
+		p.Displays = displays
+		if key == "animation" {
+			p.Config.Monitor = 4
+			p.Config.DisplayNumber = 2
+		}
 		im, _ := ui.PanelImage(t, p, ui.Wide, 768)
 		write("docs/preview/"+key+".png", im)
 		if len(os.Args) > 1 {

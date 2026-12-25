@@ -14,9 +14,9 @@ import (
 )
 
 // Check the literal calls in the application, including tray and dialog code.
-func TestTajikDictionary(t *testing.T) {
+func TestLanguageDictionaries(t *testing.T) {
 	keys := map[string]bool{}
-	format := regexp.MustCompile("%[sdx]")
+	format := regexp.MustCompile("%[0-9]*[sdx]")
 	files := token.NewFileSet()
 	err := filepath.WalkDir("..", func(path string, e os.DirEntry, err error) error {
 		if err != nil {
@@ -66,7 +66,21 @@ func TestTajikDictionary(t *testing.T) {
 	if len(keys) < 300 {
 		t.Fatalf("unexpectedly few messages: %d", len(keys))
 	}
-	t.Logf("%d distinct messages in the app", len(keys))
+	if len(Languages) != 16 || len(localeCodes)+3 != len(Languages) {
+		t.Fatal("language menu")
+	}
+	for i, code := range localeCodes {
+		s := Defaults()
+		s.SetLanguage(i + 3)
+		dict := dictionaries[i]()
+		for key := range tajik {
+			v := dict[key]
+			if strings.TrimSpace(v) == "" || strings.Join(format.FindAllString(key, -1), "") != strings.Join(format.FindAllString(v, -1), "") || strings.Count(key, "|") != strings.Count(v, "|") || strings.Count(key, "\n") != strings.Count(v, "\n") || s.Tr("", key) != v {
+				t.Errorf("%s missing or mismatched translation for %q: %q", code, key, v)
+			}
+		}
+	}
+	t.Logf("%d literal messages, %d dictionary entries checked per language", len(keys), len(tajik))
 }
 func TestLocalesAndSceneSettings(t *testing.T) {
 	var old Settings
@@ -75,7 +89,7 @@ func TestLocalesAndSceneSettings(t *testing.T) {
 	}
 	for i := range Languages {
 		s := Defaults()
-		s.Tajik, s.EN = i == 2, i == 1
+		s.SetLanguage(i)
 		s.FarView, s.WalkView, s.LoopScenes = SceneOnly, TextOnly, true
 		for _, p := range []Settings{s.ProfileCopy(), s.Shared(), s.Preset(1)} {
 			data, err := json.Marshal(p)

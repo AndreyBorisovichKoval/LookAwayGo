@@ -10,7 +10,7 @@ import (
 
 func TestOpacityAndHighlights(t *testing.T) {
 	s := core.Defaults()
-	for mode, values := range [][3]int{{62, 70, 80}, {74, 82, 90}, {86, 94, 100}} {
+	for mode, values := range [][3]int{{30, 32, 40}, {74, 82, 90}, {86, 94, 100}} {
 		s.EyeMode = mode
 		for i, b := range []Backdrop{Dark, Light, Busy} {
 			s.AutoOpacity = true

@@ -78,6 +78,9 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	v := Defaults()
+	// Configurations saved before 1.0 have no soft_auto. Preserve their
+	// original background response and manual slider until explicitly reset.
+	v.SoftAuto, v.Alpha = false, 70
 	if meta.Version == 1 {
 		v.Timers[0] = Timer{Minutes: 5, Seconds: 6}
 		v.Count = 5

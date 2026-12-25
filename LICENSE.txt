@@ -1,0 +1,29 @@
+LookAwayGo 1.0.0
+© 2026 KovaLAB • Tech. Koval Andrey Borisovich.
+
+Условия бесплатного использования
+
+LookAwayGo можно бесплатно устанавливать и использовать дома и на работе,
+в том числе в коммерческих и государственных организациях. Количество
+пользователей и компьютеров не ограничено.
+
+Можно бесплатно передавать другим пользователям оригинальную сборку
+без изменений вместе с этим файлом и THIRD_PARTY_NOTICES.txt.
+На компоненты сторонних разработчиков распространяются их собственные
+условия из THIRD_PARTY_NOTICES.txt.
+
+Программа предоставляется как есть. Все права, которые прямо не переданы
+по этим условиям, сохраняются за правообладателями.
+
+Freeware terms
+
+You may install and use LookAwayGo free of charge for personal and
+business purposes, including use within companies and public institutions.
+There is no limit on users or computers.
+
+You may redistribute the unmodified release free of charge together
+with this file and THIRD_PARTY_NOTICES.txt. Third-party components
+remain subject to their respective terms in THIRD_PARTY_NOTICES.txt.
+
+The software is provided as is. The rights holders retain all rights
+not expressly granted under these terms.

@@ -10,6 +10,16 @@ func EyeOpacity(s core.Settings, b Backdrop) int {
 	if !s.AutoOpacity {
 		return s.Alpha
 	}
+	if s.SoftAuto && s.EyeMode == core.Delicate {
+		switch b {
+		case Dark:
+			return 30
+		case Light:
+			return 32
+		default:
+			return 40
+		}
+	}
 	switch b {
 	case Dark:
 		return [...]int{62, 74, 86}[s.EyeMode]

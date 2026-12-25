@@ -191,8 +191,8 @@ func (a *app) createOverlays() {
 	r, s := a.running, a.Config
 	all := screens()
 	pos := cursor()
-	if r.isEyes() && s.Monitor > 0 {
-		idx := s.Monitor - 3
+	if s.Monitor > 0 {
+		idx := ui.DisplayIndex(all, s)
 		if s.Monitor == 1 {
 			area := monitor(user("MonitorFromWindow", user("GetForegroundWindow"), 2)).Bounds
 			for i, m := range all {
@@ -207,9 +207,10 @@ func (a *app) createOverlays() {
 				}
 			}
 		}
-		if idx >= 0 && idx < len(all) {
-			all = []ui.Screen{all[idx]}
+		if idx < 0 || idx >= len(all) {
+			idx = ui.PrimaryIndex(all)
 		}
+		all = all[idx : idx+1]
 	}
 	for _, screen := range all {
 		sc := screen
@@ -661,7 +662,7 @@ func (a *app) persistLimit() {
 	}
 }
 func (a *app) tick(now time.Time) {
-	if a.sleeping {
+	if a.locked || a.sleeping {
 		return
 	}
 	if a.modal > 0 || a.drag != nil {
@@ -672,9 +673,16 @@ func (a *app) tick(now time.Time) {
 	}
 	s := a.Config
 	if r := a.running; r != nil {
-		if !r.demo && !r.manual && (!s.InHours(now) || !r.daily && !s.Enabled(r.k, now) || s.Muted(now)) {
+		if !r.demo && !r.manual && (!s.InHours(now) || s.Muted(now) ||
+			r.daily && !a.limit.Due(now, s) || !r.daily && !s.Enabled(r.k, now)) {
 			a.cancel()
 			return
+		}
+		// The blink overlay and advance notices do not interrupt work.
+		// The animation timer may run at 60 Hz, so sample at most once a second.
+		if !r.demo && (r.isEyes() || r.warning) && (s.Stats || s.Limit > 0) &&
+			!now.Before(a.nextWork) && !a.plan.Paused() && s.InHours(now) && !s.Muted(now) && a.policy() != core.Freeze {
+			a.recordWork(now, idleTime())
 		}
 		a.refreshReminder(now)
 		return
@@ -691,7 +699,7 @@ func (a *app) tick(now time.Time) {
 		a.nextTip = now.Add(15 * time.Second)
 	}
 	if a.plan.Paused() && !a.plan.ResumeAt.IsZero() && !now.Before(a.plan.ResumeAt) {
-		a.plan.Resume(now)
+		a.plan.Resume(a.plan.ResumeAt)
 		a.Paused = false
 		a.tray(1)
 		a.invalidate()
@@ -707,7 +715,7 @@ func (a *app) tick(now time.Time) {
 	if a.outside {
 		a.outside = false
 		if !a.plan.Paused() {
-			a.plan.Reset(now, s)
+			a.plan.Return(now, s)
 		}
 		a.tray(1)
 		a.invalidate()
@@ -727,27 +735,7 @@ func (a *app) tick(now time.Time) {
 		a.begin(&reminder{k: core.Walk, daily: true}, policy)
 		return
 	}
-	if !now.Before(a.nextWork) {
-		if a.nextWork.IsZero() || now.Sub(a.nextWork) > time.Second {
-			a.nextWork = now
-		}
-		a.nextWork = a.nextWork.Add(time.Second)
-		if idle < time.Duration(s.Idle)*time.Minute || s.ReadMode {
-			if s.Limit > 0 {
-				a.limit.Seconds++
-				if a.limit.Seconds%60 == 0 {
-					a.persistLimit()
-				}
-			}
-			if s.Stats {
-				a.streak++
-				a.History.Record(now, 0, "work", 1, a.streak)
-				if a.streak%60 == 0 {
-					a.persistStats()
-				}
-			}
-		}
-	}
+	a.recordWork(now, idle)
 	if !ok {
 		return
 	}
@@ -759,4 +747,32 @@ func (a *app) tick(now time.Time) {
 		return
 	}
 	a.begin(&reminder{k: k, warning: warn}, policy)
+}
+
+func (a *app) recordWork(now time.Time, idle time.Duration) {
+	s := a.Config
+	if now.Before(a.nextWork) || !s.Stats && s.Limit == 0 {
+		return
+	}
+	if a.nextWork.IsZero() || now.Sub(a.nextWork) >= time.Second {
+		a.nextWork = now
+	}
+	a.nextWork = a.nextWork.Add(time.Second)
+	if !s.ReadMode && idle >= time.Duration(s.Idle)*time.Minute {
+		return
+	}
+	if s.Limit > 0 {
+		a.limit.StartDay(now)
+		a.limit.Seconds++
+		if a.limit.Seconds%60 == 0 {
+			a.persistLimit()
+		}
+	}
+	if s.Stats {
+		a.streak++
+		a.History.Record(now, 0, "work", 1, a.streak)
+		if a.streak%60 == 0 {
+			a.persistStats()
+		}
+	}
 }

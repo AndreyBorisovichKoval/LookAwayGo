@@ -8,6 +8,7 @@ import (
 type Screen struct {
 	Bounds, Work image.Rectangle
 	DPI          int
+	Number       int // Windows DISPLAY number, independent of enumeration order
 }
 
 func (s Screen) Scale() float64 { return float64(max(96, s.DPI)) / 96 }

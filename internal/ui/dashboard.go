@@ -33,7 +33,7 @@ func (v *panelView) check(x, y float64, on bool, key string) {
 }
 func (v *panelView) heading(title, hint string) {
 	v.text(title, 32, 119, 30, true, v.Ink, 0)
-	v.text(hint, 33, 158, 15, false, v.Muted, 0)
+	v.text(hint, 33, 158, v.fitText(hint, 15, v.w-66), false, v.Muted, 0)
 }
 func (v *panelView) master() {
 	tr := v.Config.Tr
@@ -88,8 +88,9 @@ func (v *panelView) overview() {
 			c.Line(6, -7, 1, 0, 3, 0xfff6ec)
 		}
 		x := 173.
-		v.text(s.Label(k), x, y+34, 20, true, v.Ink, 0)
-		v.text(tr("Раз в ", "Every ")+timerText(s, t), x, y+65, 15, false, v.Muted, 0)
+		v.text(s.Label(k), x, y+34, v.fitText(s.Label(k), 20, v.w-x-360), true, v.Ink, 0)
+		interval := tr("Раз в ", "Every ") + timerText(s, t)
+		v.text(interval, x, y+65, v.fitText(interval, 15, v.w-x-352), false, v.Muted, 0)
 		v.hit(46, y+12, 300, 75, "detail:"+key)
 		ref := v.Now
 		if v.Paused {
@@ -192,7 +193,7 @@ func (v *panelView) stats() {
 	for i, label := range []string{tr("За компьютером", "Desk time"), tr("На перерывах", "Break time"), tr("Без прогулки", "Longest stretch")} {
 		x := 32 + float64(i)*(v.w-52)/3
 		v.Rect(x, 251, (v.w-88)/3, 110, 16, v.Paper)
-		v.text(label, x+18, 280, 16, true, v.Muted, 0)
+		v.text(label, x+18, 280, v.fitText(label, 16, (v.w-88)/3-33), true, v.Muted, 0)
 		v.text(core.Clock(time.Duration([]int{d.Work, d.Rest, d.Longest}[i])*time.Second), x+18, 322, 28, true, v.Accent, 0)
 	}
 	labels = []string{s.Label(0), s.Label(1), s.Label(2), tr("Другие", "Other"), tr("Отложено", "Deferred"), tr("Пропущено", "Skipped")}

@@ -28,7 +28,7 @@ func (v *panelView) graphicsSettings(x, w float64) {
 		}
 		v.Rect(left+2, 200, cw-4, 167, 12, col)
 		eyes.DrawStyle(v.Canvas, "lagoon", left+cw/2, 263, cw-14, eyes.Pose{Open: 1}, style, s.Quality, v.Dark)
-		v.text(fields[0].Choices[style], left+cw/2, 330, 14, true, fg, 1)
+		v.text(fields[0].Choices[style], left+cw/2, 330, v.fitText(fields[0].Choices[style], 14, cw-12), true, fg, 1)
 		if active {
 			v.Rect(left+cw/2-12, 350, 24, 4, 2, v.Accent)
 		}
@@ -48,14 +48,15 @@ func (v *panelView) graphicsSettings(x, w float64) {
 			col = v.Soft
 		}
 		v.Rect(xx+2, 457, cw-4, 44, 10, col)
-		v.text(label, xx+cw/2, 478, 13, true, fg, 1)
+		v.text(label, xx+cw/2, 478, v.fitText(label, 13, cw-12), true, fg, 1)
 		v.hit(xx+2, 457, cw-4, 44, key)
 	}
 	v.Rect(x, 528, w, 141, 16, v.Paper)
 	for i, k := range []string{"preview", "demo:1", "demo:2"} {
 		left := x + 12 + float64(i)*(w-24)/3
 		cw := (w - 24) / 3
-		v.text(s.Label([...]core.Kind{core.Blink, core.Far, core.Walk}[i]), left+cw/2, 563, 15, true, v.Ink, 1)
+		label := s.Label([...]core.Kind{core.Blink, core.Far, core.Walk}[i])
+		v.text(label, left+cw/2, 563, v.fitText(label, 15, cw-12), true, v.Ink, 1)
 		v.button(left+4, 591, cw-8, 52, tr("Проверить", "Test"), k, true)
 	}
 }

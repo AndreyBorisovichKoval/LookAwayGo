@@ -121,6 +121,10 @@ func TestNativeHiddenWindows(t *testing.T) {
 		t.Fatal(cfg, err)
 	}
 	a.action("settings")
+	testSessionEvents(t, a)
+	testChangedTimers(t, a)
+	testResponses(t, a)
+	t.Log("Verified lock and power events, snooze deadlines, rescheduling, daily limits and saved statistics")
 	testWeekPicker(t, a)
 	testVisibility(t, a)
 	a.action("section:10")
@@ -147,6 +151,8 @@ func TestNativeHiddenWindows(t *testing.T) {
 		t.Fatal("reset")
 	}
 	t.Logf("Displays %v, dark %t, panel %d x %d", screens(), a.Dark, a.surface.w, a.surface.h)
+	t.Logf("Windows UI locale %s", windowsLanguage())
+	testDisplayTargets(t, a)
 	for _, k := range []core.Kind{core.Blink, core.Far, core.Walk} {
 		r := &reminder{k: k, id: "lagoon", count: 3, level: a.Config.At(k).Level, duration: 6 * time.Second}
 		a.running = r

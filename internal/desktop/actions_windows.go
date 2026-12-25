@@ -43,9 +43,23 @@ func (a *app) save(s core.Settings) bool {
 		a.limit.Acknowledged = false
 		a.limit.Later = time.Time{}
 	}
-	if a.running != nil {
-		k := a.running.k
-		if !s.Enabled(k, now) || s.N() < old.N() || !s.InHours(now) {
+	if r := a.running; r != nil {
+		k := r.k
+		cancel := !s.InHours(now) || s.Muted(now)
+		switch {
+		case r.daily:
+			// A daily notice borrows the walk card, not the walk timer.
+			cancel = cancel || old.Limit != s.Limit
+		case !s.Enabled(k, now), k > core.Walk && old.N() != s.N():
+			cancel = true
+		case r.warning:
+			// A pending warning must not adopt a new (possibly hours away)
+			// deadline. Advance will issue a fresh one at the right time.
+			cancel = cancel || old.At(k).Interval() != s.At(k).Interval() ||
+				k == core.Blink && old.NoticeBlink != s.NoticeBlink ||
+				k != core.Blink && old.Warning != s.Warning
+		}
+		if cancel {
 			a.cancel()
 		} else if old.Reduced != s.Reduced || old.LoopScenes != s.LoopScenes || old.Quality != s.Quality || old.Graphics != s.Graphics {
 			a.running.quality = s.Quality
@@ -66,7 +80,13 @@ func (a *app) save(s core.Settings) bool {
 			a.plan.Restart(k, ref, s)
 		}
 	}
-	if old.Scale != s.Scale {
+	if old.Language() != s.Language() {
+		a.Note = ""
+		if r := a.running; r != nil && r.k <= core.Walk && r.text != "" {
+			r.text, _ = s.Prompt(r.k, a.mix.Text[r.k])
+		}
+	}
+	if old.Scale != s.Scale || old.Monitor != s.Monitor || old.DisplayNumber != s.DisplayNumber || old.Language() != s.Language() {
 		a.reflow()
 	}
 	if old.Theme != s.Theme {
@@ -324,6 +344,13 @@ func (a *app) editField(key string) {
 				return
 			}
 			*field.Num = i
+			if key == "monitor" {
+				s.Monitor = i
+				s.DisplayNumber = 0
+				if i >= 3 && i-3 < len(a.Displays) {
+					s.DisplayNumber = a.Displays[i-3].Number
+				}
+			}
 			if key == "position" && i == 11 {
 				x, ok := a.number("X %", s.X, 0, 100)
 				if !ok {
@@ -418,12 +445,15 @@ func (a *app) editField(key string) {
 	case "testwalk":
 		a.action("demo:2")
 		return
+	case "identify":
+		a.identifyDisplays(true)
+		return
 	case "lang":
 		i := a.popup(core.Languages[:], s.Language())
 		if i < 0 {
 			return
 		}
-		s.EN, s.Tajik = i == 1, i == 2
+		s.SetLanguage(i)
 	case "accessible":
 		a.accessible()
 		return
@@ -605,6 +635,7 @@ func (a *app) editField(key string) {
 			return
 		}
 		s = core.Defaults()
+		s.SetLanguage(a.Config.Language())
 	default:
 		return
 	}

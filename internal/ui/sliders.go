@@ -126,6 +126,7 @@ func (v *panelView) numberRow(f Field, x, y, w, h float64) {
 	if compact {
 		sz = 13
 	}
+	sz = v.fitText(label, sz, left-x-22)
 	if v.Page == "timers" {
 		units := f.Unit()
 		hint := fmt.Sprintf("%d–%d%s", f.Low, f.High, units)

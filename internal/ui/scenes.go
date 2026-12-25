@@ -23,7 +23,7 @@ func (v *panelView) sceneSettings(x, w float64) {
 		v.Rect(left, 188, col, 390, 17, v.Paper)
 		art := (col - 20) * .4
 		scenes.Draw(v.Canvas, left+10, 198+(116-art)/2, col-20, 0, k == core.Walk, v.Dark, s.Graphics, s.Quality)
-		v.text(s.Label(k), left+col/2, 339, 19, true, v.Ink, 1)
+		v.text(s.Label(k), left+col/2, 339, v.fitText(s.Label(k), 19, col-18), true, v.Ink, 1)
 		for j, mode := range SceneModes(s) {
 			active := s.BreakView(k) == j
 			key := fmt.Sprintf("viewmode:%d", i*3+j)
@@ -44,7 +44,7 @@ func (v *panelView) sceneSettings(x, w float64) {
 			if active {
 				v.Dot(left+30, yy+21, 4.8, ink)
 			}
-			v.text(mode, left+49, yy+20, 15, active, fg, 0)
+			v.text(mode, left+49, yy+20, v.fitText(mode, 15, col-65), active, fg, 0)
 			v.hit(left+10, yy, col-20, 42, key)
 		}
 		v.button(left+14, 518, col-28, 45, tr("Проверить", "Test"), fmt.Sprintf("demo:%d", k), true)
@@ -58,7 +58,7 @@ func (v *panelView) sceneSettings(x, w float64) {
 	if s.Reduced {
 		hint = tr("«Меньше движения» включено. Сцены неподвижны.", "Reduced motion is on. Scenes stay still.")
 	}
-	v.text(hint, x+15, 645, 13, false, v.Muted, 0)
+	v.text(hint, x+15, 645, v.fitText(hint, 13, w-92), false, v.Muted, 0)
 	colToggle, dx := v.Border, 0.
 	if s.LoopScenes {
 		colToggle, dx = v.Accent, 18
@@ -101,7 +101,7 @@ func (n Notice) scene(c surface, p Palette, s core.Settings, label, clock string
 		c.text(clock, 250, 240, 45, true, p.Accent, 1)
 		return 281
 	}
-	c.text(n.Title, 26, 238, 27, true, p.Ink, 0)
+	c.text(n.Title, 26, 238, c.fitText(n.Title, 27, 306), true, p.Ink, 0)
 	c.text(clock, 474, 236, 40, true, p.Accent, 2)
 	lines := wrap(c.t, n.Text, c.Scale, 444, 17)
 	for i, line := range lines {

@@ -74,7 +74,7 @@ func testVisibility(t *testing.T, a *app) {
 	}
 	a.action("eyemode:2")
 	a.action("inc:opacity")
-	if a.Config.AutoOpacity || a.Config.Alpha != 71 || a.Config.EyeMode != core.Prominent {
+	if a.Config.AutoOpacity || a.Config.Alpha != 33 || a.Config.EyeMode != core.Prominent {
 		t.Fatal(a.Config.Options)
 	}
 	a.action("opt:autoopacity")
@@ -83,7 +83,7 @@ func testVisibility(t *testing.T, a *app) {
 	a.action("opt:nighthours")
 	a.pickLoop = nil
 	var read core.Settings
-	if err := core.Read(a.configPath, &read); err != nil || !read.AutoOpacity || read.Alpha != 71 || read.NightEyes || read.NightFrom != 1260 || read.NightTo != 430 || read.EyeMode != core.Prominent || read.Timers != before.Timers {
+	if err := core.Read(a.configPath, &read); err != nil || !read.AutoOpacity || read.Alpha != 33 || read.NightEyes || read.NightFrom != 1260 || read.NightTo != 430 || read.EyeMode != core.Prominent || read.Timers != before.Timers {
 		t.Fatal("saved visibility", read.Options, err)
 	}
 	a.action("eyemode:0")

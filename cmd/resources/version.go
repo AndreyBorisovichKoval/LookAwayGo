@@ -31,12 +31,12 @@ func versionNode(key string, text bool, value []byte, children ...[]byte) []byte
 }
 func versionData() []byte {
 	var a, b, c uint32
-	if n, err := fmt.Sscanf(core.Version, "%d.%d.%d-alpha", &a, &b, &c); n != 3 || err != nil {
-		panic("expected an alpha version")
+	if n, err := fmt.Sscanf(core.Version, "%d.%d.%d", &a, &b, &c); n != 3 || err != nil || fmt.Sprintf("%d.%d.%d", a, b, c) != core.Version {
+		panic("expected a stable version")
 	}
 	ms, ls := a<<16|b, c<<16
 	var fixed, lang buffer
-	fixed.write([13]uint32{0xFEEF04BD, 0x10000, ms, ls, ms, ls, 0x3F, 2, 0x40004, 1, 0, 0, 0})
+	fixed.write([13]uint32{0xFEEF04BD, 0x10000, ms, ls, ms, ls, 0x3F, 0, 0x40004, 1, 0, 0, 0})
 	lang.write([2]uint16{0x0409, 1200})
 	var entries [][]byte
 	for _, pair := range [][2]string{

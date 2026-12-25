@@ -16,6 +16,34 @@ func (p *Schedule) Reset(now time.Time, s Settings) {
 		p.Restart(k, now, s)
 	}
 }
+
+// Return starts fresh intervals after an absence, unless the user chose a
+// later deadline. A still-active pause keeps its original reference time.
+func (p *Schedule) Return(now time.Time, s Settings) {
+	if p.Paused() {
+		if p.ResumeAt.IsZero() || now.Before(p.ResumeAt) {
+			return
+		}
+		p.Resume(p.ResumeAt)
+	}
+	p.last = now
+	for k := Kind(0); k < s.N(); k++ {
+		// Some monotonic clocks stop in sleep. Compare deferred wall times.
+		if p.snoozed[k] {
+			p.Due[k] = p.Due[k].Round(0)
+		}
+		p.restartUnlessSnoozed(k, now, s)
+	}
+}
+
+func (p *Schedule) restartUnlessSnoozed(k Kind, now time.Time, s Settings) {
+	if p.snoozed[k] && p.Due[k].After(now) && s.Enabled(k, now) {
+		p.idleReset[k] = false
+		return
+	}
+	p.Restart(k, now, s)
+}
+
 func (p *Schedule) Restart(k Kind, now time.Time, s Settings) {
 	p.Due[k] = now.Add(s.At(k).Interval())
 	p.muted[k] = !s.Enabled(k, now)
@@ -23,12 +51,11 @@ func (p *Schedule) Restart(k Kind, now time.Time, s Settings) {
 	p.snoozed[k] = false
 }
 func (p *Schedule) Complete(k Kind, now time.Time, s Settings) {
-	if k > Walk {
-		p.Restart(k, now, s)
-		return
-	}
-	for i := Blink; i <= k; i++ {
-		p.Restart(i, now, s)
+	p.Restart(k, now, s)
+	if k <= Walk {
+		for i := Blink; i < k; i++ {
+			p.restartUnlessSnoozed(i, now, s)
+		}
 	}
 }
 
@@ -60,7 +87,8 @@ func (p *Schedule) Pause(now time.Time, d time.Duration) {
 	if d == 0 {
 		p.ResumeAt = time.Time{}
 	} else {
-		p.ResumeAt = now.Add(d)
+		// Wall-clock deadline, including time spent in system sleep.
+		p.ResumeAt = now.Add(d).Round(0)
 	}
 }
 func (p *Schedule) Resume(now time.Time) {
@@ -68,7 +96,9 @@ func (p *Schedule) Resume(now time.Time) {
 		return
 	}
 	for i := range p.Due {
-		p.Due[i] = p.Due[i].Add(now.Sub(p.PausedAt))
+		if !p.Due[i].IsZero() {
+			p.Due[i] = now.Add(p.Due[i].Sub(p.PausedAt))
+		}
 	}
 	p.PausedAt = time.Time{}
 	p.ResumeAt = time.Time{}
@@ -86,7 +116,7 @@ func (p *Schedule) Advance(now time.Time, s Settings, idle time.Duration, policy
 		if p.ResumeAt.IsZero() || now.Before(p.ResumeAt) {
 			return 0, false, false
 		}
-		p.Resume(now)
+		p.Resume(p.ResumeAt)
 	}
 	dt := max(time.Duration(0), now.Sub(p.last))
 	p.last = now
@@ -111,7 +141,7 @@ func (p *Schedule) Advance(now time.Time, s Settings, idle time.Duration, policy
 			continue
 		}
 		if p.idleReset[k] {
-			p.Restart(k, now, s)
+			p.restartUnlessSnoozed(k, now, s)
 		}
 		ready[k] = true
 	}

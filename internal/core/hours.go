@@ -135,9 +135,13 @@ type LimitState struct {
 	Later        time.Time
 }
 
-func (l *LimitState) Due(now time.Time, s Settings) bool {
-	if l.Day != now.Format(time.DateOnly) {
-		*l = LimitState{Day: now.Format(time.DateOnly)}
+func (l *LimitState) StartDay(now time.Time) {
+	if day := now.Format(time.DateOnly); l.Day != day {
+		*l = LimitState{Day: day}
 	}
+}
+
+func (l *LimitState) Due(now time.Time, s Settings) bool {
+	l.StartDay(now)
 	return s.Limit > 0 && !l.Acknowledged && l.Seconds >= s.Limit*60 && !now.Before(l.Later)
 }
